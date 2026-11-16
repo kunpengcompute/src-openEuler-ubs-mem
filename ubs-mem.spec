@@ -1,14 +1,14 @@
 # -*- rpm-spec -*-
 Summary:        UBS-MEM Package
 Name:           ubs-mem
-Version:        1.0.0
-Release:        10%{?dist}
+Version:        1.1.0
+Release:        1%{?dist}
 License:        MulanPSL-2.0
 Group:          System Environment/Daemons
 ExclusiveArch:  aarch64
-# generate tarball: git archive -o ubs-mem-1.0.0.tar.gz --format=tar.gz HEAD
+# Source archive: https://gitcode.com/openeuler/ubs-mem/tags/1.1.0
 Source:        ubs-mem-%{version}.tar.gz
-BuildRequires:  rpm-build, make, cmake, gcc, gcc-c++, ninja-build, patch
+BuildRequires:  rpm-build, make, cmake, gcc, gcc-c++, ninja-build
 BuildRequires:  libboundscheck, ubs-comm-devel, numactl-devel, systemd-devel
 Requires:       %{name}-shmem = %{version}-%{release}
 
@@ -23,7 +23,8 @@ Group:          System Environment/Daemons
 Requires:       glibc libgcc libstdc++ libboundscheck ubs-comm-lib openssl-libs
 Requires:       ubs-engine
 Requires:       ubs-engine-client-libs
-Requires:       umdk-dlock-lib libobmm
+Requires:       libobmm
+Suggests:       umdk-dlock-lib
 Requires(pre):  glibc-common shadow-utils
 Requires(post): coreutils glibc systemd
 Requires(preun): systemd
@@ -35,18 +36,18 @@ Obsoletes:      ubs-mem-kshmem < %{version}-%{release}
 This package contains the shared memory components for ubs-mem.
 
 %prep
-%autosetup -p1 -c -n %{name}-%{version}
+%autosetup -n %{name}-%{version}
 
 %build
 export CI_BUILD=ON
-sh build.sh -t relwithdebinfo
+bash build.sh -t relwithdebinfo
 
 %install
 rm -rf %{buildroot}
 mkdir -p %{buildroot}%{_bindir} %{buildroot}%{_libdir} %{buildroot}%{_prefix}/lib/ubs_mem
 mkdir -p %{buildroot}%{_includedir}/ubs_mem %{buildroot}%{_sysconfdir}/ubs_mem
-install -m 440 %{_builddir}/%{name}-%{version}/build/relwithdebinfo/output/lib/libubsm_sdk.so.1.0.0 %{buildroot}%{_libdir}/
-ln -s libubsm_sdk.so.1.0.0 %{buildroot}%{_libdir}/libubsm_sdk.so.1
+install -m 440 %{_builddir}/%{name}-%{version}/build/relwithdebinfo/output/lib/libubsm_sdk.so.%{version} %{buildroot}%{_libdir}/
+ln -s libubsm_sdk.so.%{version} %{buildroot}%{_libdir}/libubsm_sdk.so.1
 ln -s libubsm_sdk.so.1 %{buildroot}%{_libdir}/libubsm_sdk.so
 install -m 440 %{_builddir}/%{name}-%{version}/build/relwithdebinfo/output/lib/libubsmd.so %{buildroot}%{_prefix}/lib/ubs_mem/
 install -m 550 %{_builddir}/%{name}-%{version}/build/relwithdebinfo/output/bin/ubsmd %{buildroot}%{_bindir}/
@@ -137,7 +138,7 @@ delete_semaphore
 %defattr(-,root,root,-)
 %attr(550,ubsmd,ubsmd) %{_bindir}/ubsmd
 
-%attr(440,ubsmd,ubsmd) %{_libdir}/libubsm_sdk.so.1.0.0
+%attr(440,ubsmd,ubsmd) %{_libdir}/libubsm_sdk.so.%{version}
 %attr(-,ubsmd,ubsmd) %{_libdir}/libubsm_sdk.so.1
 %attr(-,ubsmd,ubsmd) %{_libdir}/libubsm_sdk.so
 %dir %attr(550,ubsmd,ubsmd) %{_prefix}/lib/ubs_mem
@@ -156,6 +157,14 @@ delete_semaphore
 %defattr(-,root,root,-)
 
 %changelog
+* Fri Nov 13 2026 Yang Qi <yangqi124@h-partners.com> - 1.1.0-1
+- [Type] sync
+- [DESC] update to 1.1.0 with Snoop-aware shared memory creation checks
+- [DESC] add IPC suspend/resume APIs to reduce background-thread overhead in HPC workloads
+- [DESC] update SDK library version to 1.1.0 and incorporate upstream coding security fixes
+- [DESC] keep umdk-dlock-lib as a weak dependency (Suggests), loaded via dlopen for optional locking
+- [DESC] locking is disabled by default; install umdk-dlock-lib to enable distributed shared-memory locks
+
 * Mon Aug 24 2026 Yang Qi <yangqi124@h-partners.com> - 1.0.0-10
 - [Type] sync
 - [DESC] synchronize version to opencloudos repository
