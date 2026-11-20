@@ -1,7 +1,7 @@
 # ubs-mem
 
 #### Description
-Source repository for ubs-mem
+Ubs-mem supports unified memory programming to implement shared memory and pooled memory of UB superpods.
 
 #### Software Architecture
 Software architecture description
